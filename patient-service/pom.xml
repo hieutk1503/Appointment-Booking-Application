@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ===================================================================
+         Parent POM Reference
+         =================================================================== -->
+    <parent>
+        <groupId>com.sanket</groupId>
+        <artifactId>appointment-booking-microservices</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>patient-service</artifactId>
+    <name>Patient Service</name>
+    <description>
+        Microservice for managing Patient registration, authentication (JWT),
+        profile CRUD, and password management. Acts as the JWT token issuer
+        for Patient and Admin roles.
+    </description>
+
+    <!-- ===================================================================
+         Quarkus BOM (Bill of Materials)
+         Manages all Quarkus dependency versions centrally.
+         =================================================================== -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>${quarkus.platform.artifact-id}</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+
+        <!-- =============================================================
+             1. RESTEasy Reactive + Jackson
+             Provides JAX-RS reactive endpoints with JSON serialization.
+             Replaces Spring Web (@RestController → @Path/@GET/@POST)
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-resteasy-reactive-jackson</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             2. Hibernate ORM with Panache
+             Simplified ORM layer. Replaces Spring Data JPA repositories.
+             Supports both Active Record and Repository patterns.
+             We use the Repository pattern (PanacheRepository<Entity>).
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             3. MySQL JDBC Driver
+             Connects to patient_db schema.
+             Replaces: spring.datasource.url config
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-mysql</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             4. Hibernate Validator
+             Bean validation (@Pattern, @Email, @NotBlank, etc.)
+             Replaces: spring-boot-starter-validation
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-validator</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             5. SmallRye JWT - Token Verification
+             Verifies incoming JWT tokens on protected endpoints.
+             Replaces: CurrentSession-based authentication entirely.
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             6. SmallRye JWT Build - Token Generation
+             Generates JWT tokens during login (patient/admin).
+             This service is a TOKEN ISSUER.
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt-build</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             7. REST Client Reactive + Jackson
+             For calling other microservices (doctor-service, etc.)
+             Replaces: Spring OpenFeign
+             Usage: @RegisterRestClient interface with @Path annotations
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-client-reactive-jackson</artifactId>
+        </dependency>
+
+        <!-- RabbitMQ NOT needed in patient-service -->
+
+        <!-- =============================================================
+             9. Security (Core)
+             Provides @RolesAllowed, @PermitAll, SecurityContext, etc.
+             Works with SmallRye JWT to enforce role-based access.
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-security</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             10. BCrypt Password Hashing
+             Quarkus-native password hashing using Elytron Security.
+             Replaces: Spring Security Crypto BCryptPasswordEncoder
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-elytron-security-common</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             11. Lombok
+             Reduces boilerplate (@Getter, @Setter, @AllArgsConstructor).
+             Same as monolithic project. Provided scope = compile-time only.
+             ============================================================= -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- =============================================================
+             12. OpenAPI + Swagger UI
+             Auto-generates API docs at /q/swagger-ui.
+             Replaces: springdoc-openapi-starter-webmvc-ui
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-openapi</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             13. Health Check
+             Liveness & readiness probes at /q/health.
+             Essential for microservice deployment monitoring.
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             14. Arc (CDI) - included transitively but listed for clarity.
+             Quarkus CDI container. Replaces: Spring @Autowired → @Inject
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-arc</artifactId>
+        </dependency>
+
+        <!-- =============================================================
+             TESTING DEPENDENCIES
+             ============================================================= -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- ===================================================================
+         Build Configuration
+         =================================================================== -->
+    <build>
+        <plugins>
+            <!-- Quarkus Maven Plugin: builds, dev mode, native image -->
+            <plugin>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <extensions>true</extensions>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>build</goal>
+                            <goal>generate-code</goal>
+                            <goal>generate-code-tests</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Java Compiler: -parameters flag needed for JAX-RS param injection -->
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- Surefire: test runner with Quarkus logging integration -->
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- ===================================================================
+         Native Image Profile (optional, for GraalVM native compilation)
+         =================================================================== -->
+    <profiles>
+        <profile>
+            <id>native</id>
+            <activation>
+                <property>
+                    <name>native</name>
+                </property>
+            </activation>
+            <properties>
+                <skipITs>false</skipITs>
+                <quarkus.package.type>native</quarkus.package.type>
+            </properties>
+        </profile>
+    </profiles>
+
+</project>

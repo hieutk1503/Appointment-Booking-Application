@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hệ thống đặt lịch khám bệnh trực tuyến - Appointment Booking Application">
+  <title>MedBook — Đặt lịch khám bệnh</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ═══ Navbar ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <a href="#/" class="logo">
+      <i class="fas fa-heartbeat"></i> MedBook
+    </a>
+    <div class="nav-links">
+      <div class="nav-auth" style="display:flex;align-items:center;gap:0.75rem">
+        <a href="#/login" class="btn btn-sm btn-outline">Đăng nhập</a>
+        <a href="#/register" class="btn btn-sm btn-primary">Đăng ký</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ App Mount Point ═══ -->
+  <div id="app"></div>
+
+  <!-- ═══ Scripts ═══ -->
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

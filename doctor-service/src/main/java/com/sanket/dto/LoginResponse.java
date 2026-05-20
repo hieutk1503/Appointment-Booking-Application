@@ -1,0 +1,10 @@
+package com.sanket.dto;
+
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+public class LoginResponse {
+    private String token;
+    private String type;
+    private String msg;
+}

@@ -1,0 +1,1567 @@
+{
+	"info": {
+		"_postman_id": "appointment-booking-test",
+		"name": "Appointment Booking - Test Success Cases",
+		"description": "Bộ kiểm thử các chức năng chính - CHỈ CÁC TEST CASE THÀNH CÔNG\n\nThứ tự chạy: Chạy lần lượt từ trên xuống dưới (Run Collection)\n\nCác biến tự động được set qua Test Scripts:\n- patient_token\n- admin_token\n- doctor_token\n- patient_id\n- doctor_id\n- appointment_id",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "patient_service",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "doctor_service",
+			"value": "http://localhost:8082"
+		},
+		{
+			"key": "appointment_service",
+			"value": "http://localhost:8083"
+		},
+		{
+			"key": "message_service",
+			"value": "http://localhost:8084"
+		},
+		{
+			"key": "patient_phone",
+			"value": "0971234567"
+		},
+		{
+			"key": "patient_password",
+			"value": "test1234"
+		},
+		{
+			"key": "doctor_phone",
+			"value": "0961234567"
+		},
+		{
+			"key": "doctor_password",
+			"value": "doc12345"
+		}
+	],
+	"item": [
+		{
+			"name": "01. Chức năng Đăng ký",
+			"item": [
+				{
+					"name": "1.1 Đăng ký bệnh nhân mới",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đăng ký thành công - HTTP 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Trả về thông tin bệnh nhân', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.name).to.eql('Nguyen Van Test');",
+									"    pm.expect(json.mobileNo).to.eql(pm.collectionVariables.get('patient_phone'));",
+									"    pm.expect(json.email).to.eql('nguyenvantest@gmail.com');",
+									"    pm.expect(json.type).to.eql('patient');",
+									"    // Không trả về password",
+									"    pm.expect(json.password).to.be.undefined;",
+									"});",
+									"",
+									"pm.test('Lưu patient_id', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('patient_id', json.patientId);",
+									"    console.log('Patient ID:', json.patientId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Nguyen Van Test\",\n    \"mobileNo\": \"{{patient_phone}}\",\n    \"password\": \"{{patient_password}}\",\n    \"email\": \"nguyenvantest@gmail.com\"\n}"
+						},
+						"url": {
+							"raw": "{{patient_service}}/patients/register",
+							"host": ["{{patient_service}}"],
+							"path": ["patients", "register"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02. Chức năng Đăng nhập",
+			"item": [
+				{
+					"name": "2.1 Đăng nhập bệnh nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đăng nhập bệnh nhân thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về token và role patient', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.token).to.be.a('string').and.not.empty;",
+									"    pm.expect(json.type).to.eql('patient');",
+									"    pm.expect(json.msg).to.include('Login Successful');",
+									"});",
+									"",
+									"pm.test('Lưu patient_token', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('patient_token', json.token);",
+									"    console.log('Patient token saved');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"mobileNo\": \"{{patient_phone}}\",\n    \"password\": \"{{patient_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{patient_service}}/auth/login",
+							"host": ["{{patient_service}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "2.2 Đăng nhập Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đăng nhập admin thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về token và role admin', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.token).to.be.a('string').and.not.empty;",
+									"    pm.expect(json.type).to.eql('admin');",
+									"    pm.expect(json.msg).to.include('Login Successful as admin');",
+									"});",
+									"",
+									"pm.test('Lưu admin_token', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('admin_token', json.token);",
+									"    console.log('Admin token saved');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"mobileNo\": \"1234567890\",\n    \"password\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{patient_service}}/auth/login",
+							"host": ["{{patient_service}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "2.3 Admin tạo bác sĩ (chuẩn bị dữ liệu)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Tạo bác sĩ thành công - HTTP 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Lưu doctor_id', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('doctor_id', json.doctorId);",
+									"    console.log('Doctor ID:', json.doctorId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Dr. Tran Van Test\",\n    \"mobileNo\": \"{{doctor_phone}}\",\n    \"password\": \"{{doctor_password}}\",\n    \"specialty\": \"Cardiology\",\n    \"location\": \"Ho Chi Minh City\",\n    \"education\": \"MD - HCMU\",\n    \"experience\": \"10 years\",\n    \"appointmentFromTime\": 8,\n    \"appointmentToTime\": 20,\n    \"consultationFee\": 300000,\n    \"insuranceAcceptance\": true\n}"
+						},
+						"url": {
+							"raw": "{{doctor_service}}/admin/doctors",
+							"host": ["{{doctor_service}}"],
+							"path": ["admin", "doctors"]
+						}
+					}
+				},
+				{
+					"name": "2.4 Đăng nhập bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đăng nhập bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về token và role doctor', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.token).to.be.a('string').and.not.empty;",
+									"    pm.expect(json.type).to.eql('doctor');",
+									"    pm.expect(json.msg).to.include('Login Successful as doctor');",
+									"});",
+									"",
+									"pm.test('Lưu doctor_token', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('doctor_token', json.token);",
+									"    console.log('Doctor token saved');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"mobileNo\": \"{{doctor_phone}}\",\n    \"password\": \"{{doctor_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{doctor_service}}/auth/login",
+							"host": ["{{doctor_service}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Chức năng Xem danh sách bác sĩ",
+			"item": [
+				{
+					"name": "3.1 Xem danh sách bác sĩ hợp lệ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy danh sách bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về mảng danh sách bác sĩ', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"});",
+									"",
+									"pm.test('Mỗi bác sĩ có đầy đủ thông tin', function () {",
+									"    var json = pm.response.json();",
+									"    var doctor = json[0];",
+									"    pm.expect(doctor).to.have.property('doctorId');",
+									"    pm.expect(doctor).to.have.property('name');",
+									"    pm.expect(doctor).to.have.property('specialty');",
+									"    pm.expect(doctor.validDoctor).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/doctors",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "doctors"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Chức năng Tìm kiếm bác sĩ",
+			"item": [
+				{
+					"name": "4.1 Tìm bác sĩ theo chuyên khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Tìm kiếm bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về danh sách bác sĩ đúng chuyên khoa', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"    json.forEach(function(doctor) {",
+									"        pm.expect(doctor.specialty).to.eql('Cardiology');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/doctors/specialty/Cardiology",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "doctors", "specialty", "Cardiology"]
+						}
+					}
+				},
+				{
+					"name": "4.2 Tìm bác sĩ theo tên",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Tìm bác sĩ theo tên thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về danh sách bác sĩ khớp tên', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"    json.forEach(function(doctor) {",
+									"        pm.expect(doctor.name.toLowerCase()).to.include('tran');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/doctors/search?name=Tran",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "doctors", "search"],
+							"query": [
+								{
+									"key": "name",
+									"value": "Tran"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "4.3 Xem khung giờ trống của bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy khung giờ trống thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về danh sách slot khả dụng', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"});",
+									"",
+									"pm.test('Lưu slot đầu tiên để đặt lịch', function () {",
+									"    var json = pm.response.json();",
+									"    if (json.length > 0) {",
+									"        pm.collectionVariables.set('available_slot', json[0]);",
+									"        console.log('Available slot:', json[0]);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/available/{{doctor_id}}",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "available", "{{doctor_id}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05. Chức năng Đặt lịch khám bệnh",
+			"item": [
+				{
+					"name": "5.1 Đặt lịch khám thành công",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Lấy slot đã lưu từ bước trước",
+									"var slot = pm.collectionVariables.get('available_slot');",
+									"console.log('Booking slot:', slot);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đặt lịch thành công - HTTP 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Lịch hẹn có trạng thái UPCOMING', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.status).to.eql('UPCOMING');",
+									"    pm.expect(json.doctorId).to.eql(parseInt(pm.collectionVariables.get('doctor_id')));",
+									"    pm.expect(json.symptoms).to.eql('Đau đầu, chóng mặt');",
+									"});",
+									"",
+									"pm.test('Lưu appointment_id', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('appointment_id', json.appointmentId);",
+									"    console.log('Appointment ID:', json.appointmentId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"doctorId\": {{doctor_id}},\n    \"appointmentDateAndTime\": \"{{available_slot}}\",\n    \"symptoms\": \"Đau đầu, chóng mặt\"\n}"
+						},
+						"url": {
+							"raw": "{{appointment_service}}/appointments",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments"]
+						}
+					}
+				},
+				{
+					"name": "5.2 Xem lịch hẹn của bệnh nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy danh sách lịch hẹn thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Danh sách có chứa lịch hẹn vừa tạo', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"    var found = json.find(a => a.appointmentId === parseInt(pm.collectionVariables.get('appointment_id')));",
+									"    pm.expect(found).to.not.be.undefined;",
+									"    pm.expect(found.status).to.eql('UPCOMING');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/patient",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "patient"]
+						}
+					}
+				},
+				{
+					"name": "5.3 Bác sĩ xem lịch hẹn sắp tới",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy lịch hẹn sắp tới thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Danh sách chứa lịch hẹn UPCOMING', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    json.forEach(function(a) {",
+									"        pm.expect(a.status).to.eql('UPCOMING');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/doctor/upcoming",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "doctor", "upcoming"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "06. Chức năng Hủy lịch khám bệnh",
+			"item": [
+				{
+					"name": "6.1 Bệnh nhân hủy lịch khám thành công",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Hủy lịch thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trạng thái chuyển thành CANCELLED', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.status).to.eql('CANCELLED');",
+									"    pm.expect(json.appointmentId).to.eql(parseInt(pm.collectionVariables.get('appointment_id')));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/{{appointment_id}}",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "{{appointment_id}}"]
+						}
+					}
+				},
+				{
+					"name": "6.2 Đặt lại lịch mới (chuẩn bị cho test tiếp)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Gọi API lấy slot mới vì slot cũ có thể đã thay đổi",
+									"var doctorId = pm.collectionVariables.get('doctor_id');",
+									"var baseUrl = pm.collectionVariables.get('appointment_service');",
+									"var token = pm.collectionVariables.get('patient_token');",
+									"",
+									"pm.sendRequest({",
+									"    url: baseUrl + '/appointments/available/' + doctorId,",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + token }",
+									"}, function (err, res) {",
+									"    if (!err) {",
+									"        var slots = res.json();",
+									"        if (slots.length > 0) {",
+									"            pm.collectionVariables.set('available_slot_2', slots[0]);",
+									"            console.log('New slot for rebooking:', slots[0]);",
+									"        }",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đặt lại lịch thành công - HTTP 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Lưu appointment_id mới', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('appointment_id_2', json.appointmentId);",
+									"    console.log('New Appointment ID:', json.appointmentId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"doctorId\": {{doctor_id}},\n    \"appointmentDateAndTime\": \"{{available_slot_2}}\",\n    \"symptoms\": \"Đau bụng\"\n}"
+						},
+						"url": {
+							"raw": "{{appointment_service}}/appointments",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments"]
+						}
+					}
+				},
+				{
+					"name": "6.3 Bác sĩ hủy lịch khám thành công",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Bác sĩ hủy lịch thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trạng thái chuyển thành CANCELLED', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.status).to.eql('CANCELLED');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/doctor/{{appointment_id_2}}",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "doctor", "{{appointment_id_2}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "07. Chức năng Thông báo",
+			"item": [
+				{
+					"name": "7.1 Đặt lịch mới (trigger thông báo email)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"var doctorId = pm.collectionVariables.get('doctor_id');",
+									"var baseUrl = pm.collectionVariables.get('appointment_service');",
+									"var token = pm.collectionVariables.get('patient_token');",
+									"",
+									"pm.sendRequest({",
+									"    url: baseUrl + '/appointments/available/' + doctorId,",
+									"    method: 'GET',",
+									"    header: { 'Authorization': 'Bearer ' + token }",
+									"}, function (err, res) {",
+									"    if (!err) {",
+									"        var slots = res.json();",
+									"        if (slots.length > 0) {",
+									"            pm.collectionVariables.set('available_slot_3', slots[0]);",
+									"        }",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đặt lịch thành công - Thông báo email được gửi qua RabbitMQ', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Appointment tạo thành công (email notification triggered)', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.status).to.eql('UPCOMING');",
+									"    // Kiểm tra log notification-service để xác nhận email đã gửi",
+									"    console.log('>>> Email thông báo đặt lịch đã được gửi qua RabbitMQ');",
+									"    console.log('>>> Kiểm tra log: docker compose logs notification-service');",
+									"});",
+									"",
+									"pm.test('Lưu appointment cho test tiếp', function () {",
+									"    var json = pm.response.json();",
+									"    pm.collectionVariables.set('appointment_id_3', json.appointmentId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"doctorId\": {{doctor_id}},\n    \"appointmentDateAndTime\": \"{{available_slot_3}}\",\n    \"symptoms\": \"Kiểm tra sức khỏe tổng quát\"\n}"
+						},
+						"url": {
+							"raw": "{{appointment_service}}/appointments",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments"]
+						}
+					}
+				},
+				{
+					"name": "7.2 Xem lịch hẹn ngày mai (dùng cho reminder cron)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('API lịch hẹn ngày mai hoạt động - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về mảng appointments', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    console.log('Số lịch hẹn ngày mai:', json.length);",
+									"    console.log('>>> Cron job nhắc nhở chạy lúc 8h sáng hàng ngày');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{appointment_service}}/appointments/upcoming-tomorrow",
+							"host": ["{{appointment_service}}"],
+							"path": ["appointments", "upcoming-tomorrow"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "08. Chức năng Nhắn tin trực tuyến",
+			"item": [
+				{
+					"name": "8.1 Bệnh nhân gửi tin nhắn cho bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Gửi tin nhắn thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tin nhắn có đúng thông tin', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.messageContent).to.eql('Xin chào bác sĩ, tôi muốn hỏi về kết quả xét nghiệm');",
+									"    pm.expect(json.senderType).to.eql('patient');",
+									"    pm.expect(json.doctorId).to.eql(parseInt(pm.collectionVariables.get('doctor_id')));",
+									"    pm.expect(json).to.have.property('messageTimeAndDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"doctorId\": {{doctor_id}},\n    \"messageContent\": \"Xin chào bác sĩ, tôi muốn hỏi về kết quả xét nghiệm\"\n}"
+						},
+						"url": {
+							"raw": "{{message_service}}/messages/patient-to-doctor",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "patient-to-doctor"]
+						}
+					}
+				},
+				{
+					"name": "8.2 Bác sĩ gửi tin nhắn cho bệnh nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Bác sĩ gửi tin nhắn thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Tin nhắn có senderType = doctor', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.messageContent).to.eql('Kết quả xét nghiệm bình thường, bạn không cần lo lắng');",
+									"    pm.expect(json.senderType).to.eql('doctor');",
+									"    pm.expect(json.patientId).to.eql(parseInt(pm.collectionVariables.get('patient_id')));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patientId\": {{patient_id}},\n    \"messageContent\": \"Kết quả xét nghiệm bình thường, bạn không cần lo lắng\"\n}"
+						},
+						"url": {
+							"raw": "{{message_service}}/messages/doctor-to-patient",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "doctor-to-patient"]
+						}
+					}
+				},
+				{
+					"name": "8.3 Bệnh nhân xem hội thoại với bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Xem hội thoại thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Hội thoại có đủ 2 tin nhắn', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(2);",
+									"});",
+									"",
+									"pm.test('Có tin nhắn từ cả 2 phía', function () {",
+									"    var json = pm.response.json();",
+									"    var senderTypes = json.map(m => m.senderType);",
+									"    pm.expect(senderTypes).to.include('patient');",
+									"    pm.expect(senderTypes).to.include('doctor');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{message_service}}/messages/conversation/{{doctor_id}}",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "conversation", "{{doctor_id}}"]
+						}
+					}
+				},
+				{
+					"name": "8.4 Bác sĩ xem hội thoại với bệnh nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Bác sĩ xem hội thoại thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Bác sĩ thấy đúng cuộc hội thoại', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(2);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{message_service}}/messages/conversation/patient/{{patient_id}}",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "conversation", "patient", "{{patient_id}}"]
+						}
+					}
+				},
+				{
+					"name": "8.5 Bệnh nhân xem danh sách liên hệ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy contacts thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Danh sách có bác sĩ đã nhắn tin', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"    pm.expect(json[0]).to.have.property('name');",
+									"    pm.expect(json[0].type).to.eql('doctor');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{message_service}}/messages/patient/contacts",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "patient", "contacts"]
+						}
+					}
+				},
+				{
+					"name": "8.6 Bác sĩ xem danh sách liên hệ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy contacts bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Danh sách có bệnh nhân đã nhắn tin', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"    pm.expect(json[0].type).to.eql('patient');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{message_service}}/messages/doctor/contacts",
+							"host": ["{{message_service}}"],
+							"path": ["messages", "doctor", "contacts"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "09. Chức năng Quản lý hồ sơ bác sĩ",
+			"item": [
+				{
+					"name": "9.1 Admin xem danh sách tất cả bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin lấy DS bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về mảng bác sĩ', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/admin/doctors",
+							"host": ["{{doctor_service}}"],
+							"path": ["admin", "doctors"]
+						}
+					}
+				},
+				{
+					"name": "9.2 Bác sĩ xem hồ sơ cá nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Xem hồ sơ bác sĩ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về đúng thông tin bác sĩ', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.doctorId).to.eql(parseInt(pm.collectionVariables.get('doctor_id')));",
+									"    pm.expect(json.name).to.eql('Dr. Tran Van Test');",
+									"    pm.expect(json.specialty).to.eql('Cardiology');",
+									"    pm.expect(json).to.have.property('location');",
+									"    pm.expect(json).to.have.property('consultationFee');",
+									"    pm.expect(json).to.have.property('appointmentFromTime');",
+									"    pm.expect(json).to.have.property('appointmentToTime');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me"]
+						}
+					}
+				},
+				{
+					"name": "9.3 Bác sĩ cập nhật hồ sơ cá nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Cập nhật hồ sơ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Thông tin đã được cập nhật', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.specialty).to.eql('Neurology');",
+									"    pm.expect(json.location).to.eql('Da Nang');",
+									"    pm.expect(json.consultationFee).to.eql(500000);",
+									"    pm.expect(json.experience).to.eql('15 years');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"specialty\": \"Neurology\",\n    \"location\": \"Da Nang\",\n    \"consultationFee\": 500000,\n    \"experience\": \"15 years\"\n}"
+						},
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me"]
+						}
+					}
+				},
+				{
+					"name": "9.4 Bác sĩ đổi mật khẩu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Đổi mật khẩu thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về message thành công', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.message).to.include('thành công');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"oldPassword\": \"{{doctor_password}}\",\n    \"newPassword\": \"newdoc999\"\n}"
+						},
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me/password",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me", "password"]
+						}
+					}
+				},
+				{
+					"name": "9.5 Admin thu hồi quyền bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Thu hồi quyền thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('validDoctor = false', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.validDoctor).to.eql(false);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/admin/doctors/{{doctor_id}}/permission",
+							"host": ["{{doctor_service}}"],
+							"path": ["admin", "doctors", "{{doctor_id}}", "permission"]
+						}
+					}
+				},
+				{
+					"name": "9.6 Admin cấp lại quyền bác sĩ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Cấp lại quyền thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('validDoctor = true', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.validDoctor).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/admin/doctors/{{doctor_id}}/permission",
+							"host": ["{{doctor_service}}"],
+							"path": ["admin", "doctors", "{{doctor_id}}", "permission"]
+						}
+					}
+				},
+				{
+					"name": "9.7 Bác sĩ quản lý khóa khung giờ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Khóa khung giờ thành công - HTTP 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Trả về thông tin blocked slot', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.have.property('blockedSlotId');",
+									"    pm.expect(json.reason).to.eql('Nghỉ phép cá nhân');",
+									"    pm.collectionVariables.set('blocked_slot_id', json.blockedSlotId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"blockedDateTime\": \"2026-05-25T10:00\",\n    \"reason\": \"Nghỉ phép cá nhân\"\n}"
+						},
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me/blocked-slots",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me", "blocked-slots"]
+						}
+					}
+				},
+				{
+					"name": "9.8 Bác sĩ xem danh sách khung giờ đã khóa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy DS blocked slots thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Danh sách chứa slot vừa khóa', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me/blocked-slots",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me", "blocked-slots"]
+						}
+					}
+				},
+				{
+					"name": "9.9 Bác sĩ mở khóa khung giờ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Mở khóa khung giờ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về message thành công', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.message).to.include('mở khoá');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{doctor_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{doctor_service}}/doctors/me/blocked-slots/{{blocked_slot_id}}",
+							"host": ["{{doctor_service}}"],
+							"path": ["doctors", "me", "blocked-slots", "{{blocked_slot_id}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "10. Quản lý hồ sơ bệnh nhân",
+			"item": [
+				{
+					"name": "10.1 Bệnh nhân xem thông tin hồ sơ cá nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Lấy thông tin hồ sơ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Trả về đúng thông tin cá nhân', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.patientId).to.eql(parseInt(pm.collectionVariables.get('patient_id')));",
+									"    pm.expect(json.name).to.eql('Test User');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{patient_service}}/patients/me",
+							"host": ["{{patient_service}}"],
+							"path": ["patients", "me"]
+						}
+					}
+				},
+				{
+					"name": "10.2 Bệnh nhân cập nhật hồ sơ cá nhân",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Cập nhật hồ sơ thành công - HTTP 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Thông tin hồ sơ đã thay đổi', function () {",
+									"    var json = pm.response.json();",
+									"    pm.expect(json.name).to.eql('Test User Updated');",
+									"    pm.expect(json.email).to.eql('patient_updated@example.com');",
+									"    pm.expect(json.address).to.eql('Hanoi, Vietnam');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{patient_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Test User Updated\",\n    \"email\": \"patient_updated@example.com\",\n    \"address\": \"Hanoi, Vietnam\",\n    \"gender\": \"Male\",\n    \"medicalHistory\": \"No significant history\"\n}"
+						},
+						"url": {
+							"raw": "{{patient_service}}/patients/me",
+							"host": ["{{patient_service}}"],
+							"path": ["patients", "me"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
